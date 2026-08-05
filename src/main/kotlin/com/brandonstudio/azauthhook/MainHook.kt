@@ -1,5 +1,6 @@
 package com.brandonstudio.azauthhook
 
+import com.brandonstudio.azauthhook.hook.BackupFlowTraceHook
 import com.brandonstudio.azauthhook.hook.PhaseHook
 import com.brandonstudio.azauthhook.hook.UIManagerHook
 import com.brandonstudio.azauthhook.hook.ValidationExecutorHook
@@ -34,6 +35,13 @@ class MainHook : IXposedHookLoadPackage {
             PhaseHook.install(lpparam.classLoader)
         } catch (e: Throwable) {
             log("$TAG [ERROR] Layer 3 (PhaseHook) failed: $e")
+        }
+
+        // Trace: backup flow device ID comparison debugging (non-replacing, log only)
+        try {
+            BackupFlowTraceHook.install(lpparam.classLoader)
+        } catch (e: Throwable) {
+            log("$TAG [ERROR] BackupFlowTraceHook failed: $e")
         }
     }
 
