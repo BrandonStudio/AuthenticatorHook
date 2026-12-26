@@ -41,3 +41,7 @@ src/main/kotlin/com/brandonstudio/azauthhook/
 
 ## License
 This project is licensed under [the MIT License](LICENSE).
+
+## See Also
+You may also be interested in
+- [IntuneHook](https://github.com/BrandonStudio/IntuneHook): XPosed module to bypass Root detection within Microsoft Intune Company Portal (`com.microsoft.windowsintune.companyportal`), compatible with MAM-protected apps including Microsoft Outlook and Microsoft Teams.
