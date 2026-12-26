@@ -90,7 +90,8 @@ Current server-side value is 3 (BLOCK). This module does not modify the flag; it
 
 ## Caveats
 
-1. `handleValidationFailure` is a **private** method — `findAndHookMethod` does not search private methods. Must use `getDeclaredMethod` + `XposedBridge.hookMethod`.
+0. **Signature drift in 6.2611.7583+** — `handleValidationFailure` gained a 6th parameter `(String, DisplayMode, String, Function0, IntegrationPhase, Function0)`. The trailing `Function0` is the "blocked" callback that the real method invokes only after `showBlockingDialog`. The hook matches the 6-parameter signature first and falls back to the 5-parameter one. The replacement must invoke `args[3]` (`onComplete`), never the 6th callback: Entra MFA approval (`MfaAuthDialogActivity`) runs device validation before showing its UI and only calls `setStartDestination()` from that `onComplete`; skipping it leaves the dialog window with only its `DIM_BEHIND` dim layer and no content. Since `6.2611.7583`, Entra company-account approval uses `MfaAuthDialogActivity` / `MfaAuthEntropyFragment`, not `AadNgcAuthDialogActivity`.
+1. `handleValidationFailure` is a **private** method. It is resolved with `XposedHelpers.findMethodExact` (which uses `getDeclaredMethod`) and hooked with `XposedBridge.hookMethod`.
 2. The replacement implementation **must call `dismissLoadingScreen()`** — otherwise the loading screen will remain stuck.
 3. `IntegrationPhase.Companion` methods live on the Companion class, not the main class. The hook target class name must include `$Companion`.
 4. In Frida, `IntegrationPhase.AUDIT.value` returns the `int` field (1), not the enum object, causing NPE. This is not an issue in LSPosed (Java type system handles it correctly).

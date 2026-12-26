@@ -12,13 +12,13 @@ For the full reverse engineering analysis, see [analysis.md](analysis.md).
 
 Three-layer hook strategy (verified via Frida):
 
-1. **Primary** — `ValidationExecutor.handleValidationFailure()` replaced with `dismissLoadingScreen()` + `onComplete.invoke()` + return. This is the single convergence point for all validation failure UI from both the sync path and cache path.
+1. **Primary** — `ValidationExecutor.handleValidationFailure()` replaced with `dismissLoadingScreen()` + `onComplete.invoke()` + return. This is the single convergence point for all validation failure UI from both the sync path and cache path. `onComplete` must still be invoked: callers such as `MfaAuthDialogActivity` wait on it before setting up their navigation graph, otherwise the dialog window stays empty (only the dim background is visible). Supports both the 5-parameter signature (`<= 6.2605.x`) and the 6-parameter signature (`6.2611.7583+`, extra trailing `Function0` blocked callback, which is intentionally not invoked).
 2. **Safety net** — `ValidationUIManager` display methods (`showBanner`, `showBlockingDialog`, `showValidationWarning`) replaced with `DO_NOTHING`.
 3. **Defense in depth** — `IntegrationPhase.Companion` phase checks (`shouldBlockActions`, `shouldShowWarningUI`, `shouldWipeData`) replaced to return `false`.
 
 ## Requirements
 
-- Xposed framework targeting libXposed API 100 and below (e.g., LSPosed / Vector)
+- Xposed framework targeting libXposed API 82 and above (e.g., LSPosed / Vector)
 
 ## Installation
 
